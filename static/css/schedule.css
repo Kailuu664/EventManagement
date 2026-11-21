@@ -1,0 +1,567 @@
+/* small helpers for schedule page */
+.card.small-card {
+    background: var(--card-bg);
+    border: 1px solid var(--card-border);
+    padding: 16px;
+    border-radius: 12px;
+    min-width: 160px;
+    text-align: center;
+}
+
+.card-title {
+    font-size: 13px;
+    color: var(--text-light);
+}
+
+.card-value {
+    font-size: 22px;
+    font-weight: 700;
+    margin-top: 6px;
+}
+
+.chip {
+    padding: 6px 10px;
+    border-radius: 999px;
+    background: var(--card-subtle);
+    text-decoration: none;
+    color: var(--text);
+    font-size: 13px;
+}
+
+.chip-active {
+    background: var(--accent);
+    color: white;
+    font-weight: 600;
+}
+
+/* session cards */
+.session-card {
+    background: var(--card-bg);
+    border: 1px solid var(--card-border);
+    padding: 12px;
+    border-radius: 10px;
+    margin-bottom: 12px;
+    position: relative;
+}
+
+.session-head {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+    margin-bottom: 8px;
+}
+
+.badge {
+    display: inline-block;
+    padding: 6px 8px;
+    border-radius: 8px;
+    font-size: 13px;
+    background: var(--card-subtle);
+}
+
+.time {
+    margin-left: auto;
+    color: var(--text-light);
+}
+
+.muted {
+    color: var(--text-light);
+    margin: 6px 0;
+}
+
+.session-meta {
+    display: flex;
+    gap: 12px;
+    color: var(--text-light);
+    font-size: 13px;
+    margin-top: 8px;
+}
+
+.session-actions {
+    position: absolute;
+    right: 12px;
+    top: 12px;
+    display: flex;
+    gap: 8px;
+}
+
+.icon-btn {
+    background: transparent;
+    border: none;
+    cursor: pointer;
+    color: var(--text);
+    text-decoration: none;
+}
+
+/* modal */
+.modal.hidden {
+    display: none;
+}
+
+.modal {
+    position: fixed;
+    inset: 0;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    background: rgba(0, 0, 0, 0.4);
+    z-index: 99;
+}
+
+.modal-inner {
+    background: var(--surface);
+    padding-left: 18px;
+    padding-right: 18px;
+    padding-bottom: 18px;
+    border-radius: 12px;
+    width: 720px;
+    max-width: 95%;
+    box-shadow: 0 8px 30px rgba(0, 0, 0, 0.15);
+}
+
+.close-btn {
+    background: transparent;
+    border: none;
+    font-size: 22px;
+    cursor: pointer;
+}
+
+.primary-pill {
+    background: var(--accent);
+    color: white;
+    padding: 10px 14px;
+    border-radius: 10px;
+    border: none;
+    cursor: pointer;
+}
+
+.session-card {
+    background: var(--card-bg);
+    border: 1px solid var(--card-border);
+    border-radius: 12px;
+    padding: 18px;
+    margin-bottom: 20px;
+}
+
+.session-main {
+    display: flex;
+    justify-content: space-between;
+    gap: 20px;
+}
+
+.session-left {
+    flex: 1;
+}
+
+.session-title {
+    font-size: 18px;
+    margin: 6px 0 4px 0;
+    font-weight: 600;
+}
+
+.session-description {
+    color: var(--text-light);
+    margin-bottom: 12px;
+    font-size: 14px;
+}
+
+.session-meta {
+    display: flex;
+    gap: 16px;
+    color: var(--text-light);
+    font-size: 13px;
+}
+
+.badge {
+    background: var(--accent-light);
+    color: var(--accent-dark);
+    padding: 5px 10px;
+    font-size: 12px;
+    border-radius: 8px;
+    font-weight: 600;
+}
+
+.session-right {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    justify-content: space-between;
+    text-align: right;
+    min-width: 130px;
+}
+
+.session-time {
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.session-actions {
+    display: flex;
+    gap: 10px;
+}
+
+.icon-btn {
+    cursor: pointer;
+    font-size: 16px;
+}
+
+/* =========================================================
+   SESSION CARD LAYOUT
+   ========================================================= */
+
+.session-card {
+    background: var(--card-bg);
+    border: 1px solid var(--card-border);
+    border-radius: 12px;
+    padding: 18px;
+    margin-bottom: 20px;
+    transition: 0.2s;
+}
+
+.session-card:hover {
+    border-color: var(--accent);
+    box-shadow: 0px 4px 12px rgba(0, 0, 0, 0.08);
+}
+
+.session-main {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 20px;
+}
+
+.session-left {
+    flex: 1;
+}
+
+
+
+/* -----------------------
+   Title / Description
+-------------------------- */
+
+.session-title {
+    font-size: 18px;
+    color: var(--text);
+    margin: 6px 0 6px 0;
+    font-weight: 600;
+}
+
+.session-description {
+    color: var(--text-light);
+    font-size: 14px;
+    margin-bottom: 12px;
+}
+
+
+
+/* -----------------------
+   Meta Info
+-------------------------- */
+
+.session-meta {
+    display: flex;
+    gap: 18px;
+    flex-wrap: wrap;
+    font-size: 13px;
+    color: var(--text-light);
+}
+
+.session-meta i {
+    margin-right: 4px;
+}
+
+
+
+/* -----------------------
+   Badge / Category
+-------------------------- */
+
+.badge {
+    background: var(--accent-light);
+    color: var(--accent-dark);
+    font-size: 12px;
+    font-weight: 600;
+    padding: 5px 9px;
+    border-radius: 8px;
+    display: inline-block;
+}
+
+
+
+/* -----------------------
+   Right Side (time + actions)
+-------------------------- */
+
+.session-right {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    min-width: 130px;
+    text-align: right;
+    gap: 10px;
+}
+
+.session-time {
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--text);
+}
+
+
+
+/* -----------------------
+   Action Buttons
+-------------------------- */
+
+.session-actions {
+    display: flex;
+    gap: 10px;
+}
+
+.icon-btn {
+    cursor: pointer;
+    color: var(--text-light);
+    font-size: 16px;
+    transition: 0.15s;
+}
+
+.icon-btn:hover {
+    color: var(--accent);
+}
+
+.text-danger:hover {
+    color: #ff4c4c !important;
+}
+
+
+
+/* =========================================================
+   DELETE CONFIRMATION MODAL
+   ========================================================= */
+
+.modal.hidden {
+    display: none;
+}
+
+.modal {
+    position: fixed;
+    inset: 0;
+    z-index: 200;
+    background: rgba(0, 0, 0, 0.45);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.modal-inner {
+    background: var(--surface);
+    border-radius: 14px;
+    box-shadow: 0px 10px 30px rgba(0, 0, 0, 0.25);
+    width: 400px;
+    max-width: 90%;
+}
+
+.modal-inner h3 {
+    margin: 0 0 10px 0;
+}
+
+.modal-inner p {
+    color: var(--text-light);
+    margin-bottom: 20px;
+}
+
+.close-btn {
+    background: transparent;
+    border: 1px solid var(--card-border);
+    padding: 7px 14px;
+    border-radius: 10px;
+    cursor: pointer;
+    transition: 0.2s;
+}
+
+.close-btn:hover {
+    background: var(--card-border);
+}
+
+.primary-pill {
+    background: var(--accent);
+    color: #fff;
+    padding: 8px 18px;
+    border-radius: 10px;
+    cursor: pointer;
+    border: none;
+    transition: 0.2s;
+}
+
+.primary-pill:hover {
+    opacity: 0.9;
+}
+
+
+
+/* =========================================================
+   EDIT SCHEDULE PAGE — FULL DARK/LIGHT THEME COMPATIBLE
+   ========================================================= */
+
+.edit-wrapper {
+    max-width: 900px;
+    margin: 40px auto;
+    padding: 32px;
+    background: var(--surface);
+    /* works for both modes */
+    border-radius: 18px;
+    border: 1px solid var(--card-border);
+    /* theme border */
+    box-shadow: 0px 5px 20px rgba(0, 0, 0, 0.08);
+}
+
+.edit-title {
+    font-size: 26px;
+    font-weight: 600;
+    margin-bottom: 25px;
+    color: var(--text);
+}
+
+/* GRID */
+.edit-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 22px;
+    margin-bottom: 25px;
+}
+
+.edit-grid-full {
+    grid-column: 1 / -1;
+}
+
+
+/* LABELS */
+.edit-wrapper label {
+    font-weight: 600;
+    font-size: 15px;
+    margin-bottom: 6px;
+    display: block;
+    color: var(--text);
+    /* theme safe */
+}
+
+
+/* INPUTS */
+.edit-wrapper input,
+.edit-wrapper select,
+.edit-wrapper textarea {
+    width: 100%;
+    font-size: 15px;
+    padding: 12px 14px;
+    border-radius: 12px;
+    border: 2px solid var(--card-border);
+    /* theme border */
+    background: var(--card-bg);
+    /* theme bg */
+    color: var(--text);
+    /* theme text */
+    transition: 0.18s ease;
+}
+
+.edit-wrapper textarea {
+    resize: none;
+    min-height: 120px;
+}
+
+/* FOCUS STATE */
+.edit-wrapper input:focus,
+.edit-wrapper select:focus,
+.edit-wrapper textarea:focus {
+    border-color: var(--accent);
+    /* your theme accent */
+    box-shadow: 0px 0px 0px 3px rgba(41, 121, 255, 0.35);
+    outline: none;
+}
+
+
+/* SAVE BUTTON */
+.save-btn-wrapper {
+    grid-column: 1 / -1;
+    margin-top: 10px;
+}
+
+.save-btn {
+    width: 100%;
+    padding: 14px;
+    border-radius: 12px;
+    border: none;
+    background: var(--accent);
+    /* theme accent */
+    color: #fff;
+    font-size: 17px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: 0.2s;
+}
+
+.save-btn:hover {
+    opacity: 0.85;
+}
+
+/* Ensure card has room for bottom buttons */
+.session-card {
+    position: relative;
+    padding-bottom: 55px;
+}
+
+/* Footer fixes buttons at bottom-right */
+.session-footer {
+    position: absolute;
+    bottom: 15px;
+    right: 20px;
+    display: flex;
+    gap: 10px;
+}
+
+.icon-btn {
+    padding: 8px 10px;
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: transparent;
+    color: var(--text);
+    transition: 0.2s;
+}
+
+.icon-btn:hover {
+    background: var(--hover);
+}
+
+.text-danger {
+    color: var(--danger);
+}
+
+/* Ensure modal header layout */
+.modal-header {
+    position: relative;
+    padding: 5px 25px 10px 25px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+/* Close button styling */
+.close-btn {
+    position: absolute;
+    top: 15px;
+    right: 20px;
+    background: var(--card-bg);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 8px 12px;
+    cursor: pointer;
+    transition: 0.2s;
+    color: var(--text);
+}
+
+.close-btn:hover {
+    background: var(--hover);
+}

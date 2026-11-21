@@ -1,0 +1,209 @@
+{% extends "default/base.html" %}
+{% load static %}
+
+{% block title %}Payments{% endblock %}
+{% block active_payments %}active{% endblock %}
+
+{% block content %}
+
+<link rel="stylesheet" href="{% static 'css/payments.css' %}">
+
+<div class="payments-wrapper">
+
+    <!-- =======================
+         TABS 
+    ======================== -->
+    <div class="payments-tabs">
+        <button class="tab-btn active" data-tab="transactions">Transactions</button>
+        <button class="tab-btn" data-tab="promocodes">Promo Codes</button>
+    </div>
+
+
+    <!-- ========================================================
+         TAB CONTENT: TRANSACTIONS 
+    ======================================================== -->
+    <div class="tab-content active" id="transactions">
+
+        <!-- DASHBOARD CARDS -->
+        <div class="summary-row">
+            
+            <div class="summary-card">
+                <span class="label">Revenue</span>
+                <h2>₱{{ revenue|floatformat:2 }}</h2>
+            </div>
+
+            <div class="summary-card">
+                <span class="label">Transactions</span>
+                <h2>{{ total_transactions }}</h2>
+            </div>
+
+            <div class="summary-card">
+                <span class="label">Completed</span>
+                <h2>{{ total_completed }}</h2>
+            </div>
+
+            <div class="summary-card">
+                <span class="label">Pending</span>
+                <h2>{{ total_pending }}</h2>
+            </div>
+
+            <div class="summary-card">
+                <span class="label">Refunded</span>
+                <h2>₱{{ refunded_amount|floatformat:2 }}</h2>
+            </div>
+
+        </div>
+
+        <!-- Search + filter -->
+        <div class="transaction-header">
+            <h3>Transactions</h3>
+            <button class="add-transaction-btn" onclick="openTransactionModal()">
+                <i class="fa fa-plus"></i> Add Transaction
+            </button>
+        </div>
+
+        <div class="search-filter-row">
+            <form method="GET" class="search-form">
+                <input 
+                    type="text" 
+                    name="search" 
+                    placeholder="Search user, event, ticket type..." 
+                    value="{{ search_query }}"
+                >
+                <button type="submit"><i class="fa fa-search"></i></button>
+            </form>
+
+            <div class="filter-tabs">
+                <a href="?status=all" class="{% if filter_status == 'all' %}active{% endif %}">All</a>
+                <a href="?status=completed" class="{% if filter_status == 'completed' %}active{% endif %}">Completed</a>
+                <a href="?status=pending" class="{% if filter_status == 'pending' %}active{% endif %}">Pending</a>
+                <a href="?status=refunded" class="{% if filter_status == 'refunded' %}active{% endif %}">Refunded</a>
+                <a href="?status=cancelled" class="{% if filter_status == 'cancelled' %}active{% endif %}">Cancelled</a>
+            </div>
+
+            <a href="{% url 'payments:export_report' %}" class="export-btn">
+                <i class="fa-solid fa-file-export"></i> Export Report
+            </a>
+        </div>
+
+
+        <!-- ===========================
+             TRANSACTION TABLE
+        ============================ -->
+        <div class="table-wrapper">
+            <table class="payments-table">
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>User</th>
+                        <th>Event</th>
+                        <th>Ticket</th>
+                        <th>Method</th>
+                        <th>Amount</th>
+                        <th>Status</th>
+                        <th>Date</th>
+                        <th>Invoice</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                {% for p in payments %}
+                    <tr>
+                        <td>#{{ p.id }}</td>
+                        <td>{{ p.user.username }}</td>
+                        <td>{{ p.event.title }}</td>
+                        <td>
+                            {% if p.ticket %}
+                                {{ p.ticket.ticket_type|capfirst }}
+                            {% else %}
+                                —
+                            {% endif %}
+                        </td>
+                        <td>{{ p.method|capfirst }}</td>
+
+                        <td>₱{{ p.amount|floatformat:2 }}</td>
+
+                        <td>
+                            <span class="status-pill {{ p.status|lower }}">
+                                {{ p.status }}
+                            </span>
+                        </td>
+
+                        <td>{{ p.transaction_date|date:"M d, Y" }}</td>
+
+                        <td>
+                            {% if p.status == "completed" %}
+                            <a href="{% url 'payments:invoice' p.id %}" class="invoice-btn">
+                                <i class="fa-solid fa-file-pdf"></i>
+                            </a>
+                            {% else %}
+                            —
+                            {% endif %}
+                        </td>
+                    </tr>
+                {% empty %}
+                    <tr>
+                        <td colspan="9" class="empty-row">No transactions found.</td>
+                    </tr>
+                {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+    </div>
+
+
+
+    <!-- ========================================================
+         TAB CONTENT: PROMO CODES 
+    ======================================================== -->
+    <div class="tab-content" id="promocodes">
+
+        <div class="promo-header">
+            <h3>Promo Codes</h3>
+            <button class="create-promo-btn" onclick="openPromoModal()">
+                <i class="fa fa-plus"></i> Add Promo Code
+            </button>
+        </div>
+
+        <div class="promo-grid">
+            {% for promo in promo_codes %}
+            <div class="promo-card">
+                
+                <div class="promo-top">
+                    <span class="promo-code">{{ promo.code }}</span>
+
+                    <label class="switch">
+                        <input type="checkbox" onchange="togglePromo({{ promo.id }})"
+                               {% if promo.active %}checked{% endif %}>
+                        <span class="slider round"></span>
+                    </label>
+                </div>
+
+                <div class="promo-body">
+                    <span class="promo-discount">{{ promo.discount_percent }}% OFF</span>
+
+                    <span class="promo-status {% if promo.active %}active{% else %}inactive{% endif %}">
+                        {% if promo.active %}Active{% else %}Inactive{% endif %}
+                    </span>
+                </div>
+
+            </div>
+            {% empty %}
+            <p class="empty-promo">No promo codes created yet.</p>
+            {% endfor %}
+        </div>
+    </div>
+
+</div>
+
+
+<!-- =================================
+     MODAL FOR CREATING PROMO CODE
+================================== -->
+{% include "payments/includes/promo_modal.html" %}
+{% include 'payments/includes/transaction_modal.html' %}
+
+<script src="{% static 'js/payments.js' %}"></script>
+
+{% endblock %}

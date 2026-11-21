@@ -1,0 +1,273 @@
+{% extends "default/base.html" %}
+{% load static %}
+
+{% block title %}Ticketing{% endblock %}
+{% block active_tickets %}active{% endblock %}
+
+{% block new_css %}
+<link rel="stylesheet" href="{% static 'css/tickets.css' %}">
+{% endblock %}
+
+{% block content %}
+
+<h2 class="page-title">Ticketing System</h2>
+<p class="page-subtext">Manage tickets with pricing tiers and filtering</p>
+
+<div class="ticket-actions">
+    <button class="export-btn" onclick="exportWithFilters()">
+        <i class="fa-solid fa-file-export"></i> Export Tickets
+    </button>
+
+    <script>
+    function exportWithFilters() {
+        const params = new URLSearchParams(window.location.search);
+        window.location.href = "{% url 'tickets:export_tickets_pdf' %}?" + params.toString();
+    }
+    </script>
+
+
+    <button class="generate-btn" id="openGenerateModal">
+        <i class="fa-solid fa-plus"></i> Generate Ticket
+    </button>
+</div>
+
+
+<!-- STATS ROW -->
+<div class="stats-row">
+    <div class="stat-card">
+        <h3>{{ total_tickets }}</h3>
+        <span>Total Tickets</span>
+    </div>
+
+    <div class="stat-card">
+        <h3>{{ available_count }}</h3>
+        <span>Available</span>
+    </div>
+
+    <div class="stat-card">
+        <h3>{{ sold_count }}</h3>
+        <span>Sold</span>
+    </div>
+
+    <div class="stat-card">
+        <h3>{{ cancelled_count }}</h3>
+        <span>Cancelled</span>
+    </div>
+
+    <div class="stat-card">
+        <h3>₱{{ revenue }}</h3>
+        <span>Revenue</span>
+    </div>
+</div>
+
+<!-- PRICING TIERS -->
+<div class="tiers-section">
+    <h3 class="section-title">Ticket Pricing Tiers</h3>
+
+    <div class="tier-cards">
+
+    <div class="tier-card">
+        <div class="tier-header vip">
+            <span class="tier-label">VIP</span>
+            <h2>₱150</h2>
+        </div>
+        <div class="tier-body">
+            <ul>
+                <li>Priority Seating</li>
+                <li>VIP Lounge Access</li>
+                <li>Exclusive Networking</li>
+            </ul>
+        </div>
+    </div>
+
+    <div class="tier-card">
+        <div class="tier-header premium">
+            <span class="tier-label">Premium</span>
+            <h2>₱120</h2>
+        </div>
+        <div class="tier-body">
+            <ul>
+                <li>Reserved Seating</li>
+                <li>Event Materials</li>
+                <li>Lunch Included</li>
+            </ul>
+        </div>
+    </div>
+
+    <div class="tier-card">
+        <div class="tier-header regular">
+            <span class="tier-label">Regular</span>
+            <h2>₱75</h2>
+        </div>
+        <div class="tier-body">
+            <ul>
+                <li>General Admission</li>
+                <li>Event Materials</li>
+            </ul>
+        </div>
+    </div>
+
+    <div class="tier-card">
+        <div class="tier-header early">
+            <span class="tier-label">Early Bird</span>
+            <h2>₱60</h2>
+        </div>
+        <div class="tier-body">
+            <ul>
+                <li>Discounted Price</li>
+                <li>General Admission</li>
+            </ul>
+        </div>
+    </div>
+
+    <div class="tier-card">
+        <div class="tier-header student">
+            <span class="tier-label">Student</span>
+            <h2>₱40</h2>
+        </div>
+        <div class="tier-body">
+            <ul>
+                <li>Student Discount</li>
+                <li>General Admission</li>
+            </ul>
+        </div>
+    </div>
+
+</div>
+
+</div>
+
+<!-- SEARCH + FILTERS -->
+<div class="filter-row">
+    <form method="get" class="search-form">
+        <div class="search-wrapper">
+            <input type="text" name="q" placeholder="Search by ticket ID, attendee, or event"
+                value="{{ search_query }}" id="ticketSearch">
+
+            <button type="submit" class="search-btn">
+                <i class="fa-solid fa-magnifying-glass"></i>
+            </button>
+        </div>
+    </form>
+
+
+    <div class="status-filters">
+        <a href="?status=all" class="filter-pill {% if status_filter == 'all' %}active{% endif %}">All</a>
+        <a href="?status=available" class="filter-pill {% if status_filter == 'available' %}active{% endif %}">Available</a>
+        <a href="?status=sold" class="filter-pill {% if status_filter == 'sold' %}active{% endif %}">Sold</a>
+        <a href="?status=cancelled" class="filter-pill {% if status_filter == 'cancelled' %}active{% endif %}">Cancelled</a>
+    </div>
+</div>
+
+<!-- TICKETS TABLE -->
+<div class="ticket-table-wrapper">
+    <table class="ticket-table">
+        <thead>
+            <tr>
+                <th>ID</th>
+                <th>Attendee</th>
+                <th>Event</th>
+                <th>Type</th>
+                <th>Price</th>
+                <th>Status</th>
+                <th>Action</th>
+            </tr>
+        </thead>
+
+        <tbody>
+            {% for t in tickets %}
+            <tr>
+                <td>TKT-{{ t.id }}</td>
+
+                <td>
+                    {% if t.user %}
+                        {{ t.user.get_full_name|default:t.user.username }}
+                        <br>
+                        <small>{{ t.user.email }}</small>
+                    {% else %}
+                        <em>No user</em>
+                    {% endif %}
+                </td>
+
+                <td>{{ t.event.title }}</td>
+
+                <td class="capitalize">{{ t.ticket_type }}</td>
+
+                <td>₱{{ t.price }}</td>
+
+                <td>
+                    <span class="status-badge {{ t.status }}">{{ t.status }}</span>
+                </td>
+
+                <td>
+                    {% if t.status == "sold" %}
+                        <a href="{% url 'tickets:ticket_pdf' t.id %}" class="download-btn" title="Download PDF Ticket">
+                            <i class="fa-solid fa-download"></i>
+                        </a>
+                    {% else %}
+                        <button class="download-btn disabled" title="Only sold tickets can be downloaded" disabled>
+                            <i class="fa-solid fa-ban"></i>
+                        </button>
+                    {% endif %}
+                </td>
+
+            </tr>
+            {% empty %}
+            <tr>
+                <td colspan="7" class="empty-msg">No tickets found.</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+
+<script src="{% static 'js/tickets.js' %}"></script>
+
+<!-- Generate Ticket Modal -->
+<div class="modal-overlay" id="generateModal">
+    <div class="modal-box">
+
+        <h3>Generate Ticket</h3>
+
+        <form method="POST" action="{% url 'tickets:generate_ticket' %}">
+            {% csrf_token %}
+
+            <label>User</label>
+            <select name="user" required>
+                <option value="">Select User</option>
+                {% for u in users %}
+                <option value="{{ u.id }}">{{ u.get_full_name|default:u.username }}</option>
+                {% endfor %}
+            </select>
+
+            <label>Event</label>
+            <select name="event" required>
+                <option value="">Select Event</option>
+                {% for e in events %}
+                <option value="{{ e.id }}">{{ e.title }}</option>
+                {% endfor %}
+            </select>
+
+            <label>Ticket Type</label>
+            <select name="ticket_type" id="ticketTypeSelect" required>
+                <option value="">Select Type</option>
+                <option value="vip" data-price="150">VIP - ₱150</option>
+                <option value="premium" data-price="120">Premium - ₱120</option>
+                <option value="regular" data-price="75">Regular - ₱75</option>
+                <option value="early_bird" data-price="60">Early Bird - ₱60</option>
+                <option value="student" data-price="40">Student - ₱40</option>
+            </select>
+
+            <label>Price</label>
+            <input type="text" id="ticketPrice" readonly placeholder="₱0">
+
+            <div class="modal-actions">
+                <button type="button" class="cancel-btn" id="closeGenerateModal">Cancel</button>
+                <button type="submit" class="confirm-btn">Generate</button>
+            </div>
+        </form>
+
+    </div>
+</div>
+
+{% endblock %}

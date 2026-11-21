@@ -1,0 +1,335 @@
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: Arial, sans-serif;
+    color: #fff;
+    margin: 0;
+    padding: 0;
+    min-height: 100vh;
+}
+
+.landing-page {
+    background: linear-gradient(135deg, #2b42aa 10%, #c3e2ffe5 60%, #65b3e7 100%);
+    background-repeat: no-repeat;
+    background-size: cover;
+    background-attachment: fixed;
+
+    color: white;
+    padding: 20px;
+}
+
+.landing-container {
+    display: flex;
+    width: 100%;
+    height: 100vh;
+}
+
+.landing-left {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding: 80px;
+    gap: 25px;
+}
+
+.landing-left h1 {
+    font-family: 'Roboto', sans-serif;
+    font-size: 3rem;
+    font-weight: 700;
+}
+
+.landing-left h2 {
+    font-size: 1.8rem;
+    font-weight: 500;
+    color: #dbe0ff;
+}
+
+.landing-left p {
+    font-size: 1.1rem;
+    line-height: 1.6;
+    max-width: 500px;
+    color: #e0e0ff;
+}
+
+.buttons {
+    display: flex;
+    gap: 20px;
+    margin-top: 20px;
+    opacity: 0;
+}
+
+.btn {
+    padding: 12px 28px;
+    font-size: 1rem;
+    font-weight: 600;
+    border-radius: 8px;
+    text-decoration: none;
+    transition: 0.25s ease;
+}
+
+.btn.solid {
+    background: white;
+    color: #3d47d9;
+    border: none;
+}
+
+.btn.solid:hover {
+    background: #e8e8ff;
+}
+
+.btn.outline {
+    border: 2px solid white;
+    color: white;
+}
+
+.btn.outline:hover {
+    background: rgba(255, 255, 255, 0.15);
+}
+
+@keyframes slideInLeft {
+    0% {
+        opacity: 0;
+        transform: translateX(-30px);
+    }
+
+    100% {
+        opacity: 1;
+        transform: translateX(0);
+    }
+}
+
+.landing-left h1 {
+    animation: slideInLeft 0.6s ease-out forwards;
+}
+
+.landing-left h2 {
+    animation: slideInLeft 0.6s ease-out forwards 0.2s;
+}
+
+.landing-left p {
+    animation: slideInLeft 0.6s ease-out forwards 0.4s;
+}
+
+.buttons {
+    animation: slideInLeft 0.6s ease-out forwards 0.6s;
+}
+
+
+.landing-right {
+    flex: 1;
+    position: relative;
+    background: transparent;
+}
+
+.animated-ring {
+    position: absolute;
+    background: transparent;
+    border-radius: 50%;
+    opacity: 0.25;
+    z-index: 1;
+    transition: transform 10s ease-in-out, opacity 0.5s;
+
+    animation:
+        slowSpin 60s linear infinite,
+        floatPulse 10s ease-in-out infinite alternate;
+}
+
+.animated-ring:hover {
+    opacity: 0.5;
+    transform: scale(1.05) rotate(5deg);
+}
+
+.ring-1 {
+    width: 600px;
+    height: 600px;
+    top: -150px;
+    left: -150px;
+    border: 30px solid rgba(61, 71, 217, 0.4);
+    animation-direction: reverse;
+}
+
+.ring-2 {
+    width: 450px;
+    height: 450px;
+    top: 50px;
+    right: -100px;
+    border: 20px solid rgba(92, 107, 245, 0.5);
+    animation-delay: 2s;
+}
+
+.ring-3 {
+    width: 300px;
+    height: 300px;
+    bottom: -50px;
+    right: 100px;
+    border: 15px solid rgba(122, 92, 246, 0.6);
+    animation-delay: 4s;
+    animation-direction: reverse;
+}
+
+@keyframes slowSpin {
+    0% {
+        transform: rotate(0deg);
+    }
+
+    100% {
+        transform: rotate(360deg);
+    }
+}
+
+@keyframes floatPulse {
+    0% {
+        transform: translate(0, 0);
+    }
+
+    50% {
+        transform: translate(10px, -15px);
+    }
+
+    100% {
+        transform: translate(0, 0);
+    }
+}
+
+@media (max-width: 900px) {
+    .ring-1 {
+        width: 350px;
+        height: 350px;
+        top: -100px;
+        left: -100px;
+        border-width: 20px;
+    }
+
+    .ring-2 {
+        width: 250px;
+        height: 250px;
+        top: 0px;
+        right: -50px;
+        border-width: 15px;
+    }
+
+    .ring-3 {
+        width: 150px;
+        height: 150px;
+        bottom: -20px;
+        right: 50px;
+        border-width: 10px;
+    }
+}
+
+.form-page {
+    background-image: none;
+    background: radial-gradient(circle at center,
+            #c1f8ffbd 0%,
+            #6dbaee 50%,
+            #2b42aa 100%);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 0;
+}
+
+@keyframes formLoadIn {
+    0% {
+        opacity: 0;
+        transform: scale(0.95);
+    }
+
+    100% {
+        opacity: 1;
+        transform: scale(1);
+    }
+}
+
+.form-container {
+    width: 100%;
+    max-width: 400px;
+    padding: 40px;
+    border-radius: 12px;
+    text-align: center;
+    color: #333;
+    animation: formLoadIn 0.5s ease-out forwards;
+}
+
+.glass-effect {
+    background: rgba(255, 255, 255, 0.95);
+    box-shadow: 0 8px 30px rgba(0, 0, 0, 0.35);
+}
+
+.form-header {
+    font-size: 1.8rem;
+    font-weight: 700;
+    margin-bottom: 30px;
+    color: #1e3c72;
+    font-family: 'Roboto', sans-serif;
+}
+
+.auth-form {
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+}
+
+.auth-form label {
+    text-align: left;
+    font-size: 0.9rem;
+    font-weight: 500;
+    color: #444;
+    margin-bottom: -10px;
+}
+
+.auth-form input[type="text"],
+.auth-form input[type="password"] {
+    padding: 12px 15px;
+    border: 1px solid #ccc;
+    border-radius: 8px;
+    font-size: 1rem;
+    transition: border-color 0.3s;
+}
+
+.auth-form input:focus {
+    border-color: #2a5298;
+    outline: none;
+    box-shadow: 0 0 0 3px rgba(42, 82, 152, 0.2);
+}
+
+.form-btn,
+.auth-btn {
+    padding: 12px 0;
+    font-size: 1.05rem;
+    font-weight: 600;
+    border-radius: 8px;
+    border: none;
+    cursor: pointer;
+    margin-top: 15px;
+    background: linear-gradient(to right, #3d47d9, #5c6bf5);
+    color: white;
+    transition: background 0.3s ease;
+}
+
+.form-btn:hover {
+    background: linear-gradient(to right, #333cb5, #4e5ccc);
+}
+
+.form-footer {
+    font-size: 0.9rem;
+    margin-top: 25px;
+    color: #666;
+}
+
+.form-link {
+    color: #3d47d9;
+    text-decoration: none;
+    font-weight: 600;
+    transition: color 0.2s;
+}
+
+.form-link:hover {
+    color: #1e3c72;
+    text-decoration: underline;
+}

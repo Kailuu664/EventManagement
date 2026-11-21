@@ -1,0 +1,192 @@
+/* ————————————————
+   EDIT SPEAKER PAGE (MATCHES EDIT EVENT STYLE)
+   ———————————————— */
+
+.page-wrapper {
+    max-width: 900px;
+    margin: 40px auto;
+}
+
+.form-card {
+    background: #ffffff;
+    border-radius: 16px;
+    padding: 40px;
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.06);
+    border: 1px solid #e5e7eb;
+}
+
+/* Headings */
+h2 {
+    margin-bottom: 25px;
+    font-size: 26px;
+}
+
+/* Labels */
+form label {
+    font-weight: 600;
+    margin-bottom: 6px;
+    display: block;
+    color: #111827;
+}
+
+/* Inputs */
+input[type="text"],
+textarea,
+select {
+    width: 100%;
+    padding: 12px 14px;
+    border-radius: 10px;
+    border: 2px solid #d1d5db;
+    background: #f9fafb;
+    transition: 0.2s;
+    font-size: 15px;
+}
+
+input:focus,
+textarea:focus,
+select:focus {
+    border-color: #3b82f6;
+    background: #ffffff;
+    outline: none;
+}
+
+/* Textarea */
+textarea {
+    resize: vertical;
+}
+
+/* Expertise Checkboxes — FIXED & MATCHING STYLE */
+ul.checkboxselectmultiple {
+    list-style: none;
+    padding-left: 0;
+    margin-top: 6px;
+
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+    gap: 10px;
+}
+
+ul.checkboxselectmultiple li {
+    background: #f9fafb;
+    border: 2px solid #d1d5db;
+    border-radius: 10px;
+    padding: 10px 12px;
+
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    transition: 0.2s;
+}
+
+ul.checkboxselectmultiple li:hover {
+    border-color: #3b82f6;
+}
+
+ul.checkboxselectmultiple input[type="checkbox"] {
+    width: 18px;
+    height: 18px;
+}
+
+ul.checkboxselectmultiple label {
+    margin: 0;
+    font-weight: 500;
+    cursor: pointer;
+}
+
+/* Buttons */
+.form-actions {
+    margin-top: 25px;
+    display: flex;
+    justify-content: flex-end;
+    gap: 14px;
+}
+
+.btn-primary {
+    background: #3b82f6;
+    color: white;
+    padding: 12px 20px;
+    border-radius: 10px;
+    border: none;
+    font-weight: 600;
+    cursor: pointer;
+    font-size: 15px;
+    width: 200px;
+    text-align: center;
+}
+
+.btn-primary:hover {
+    background: #2563eb;
+}
+
+.btn-muted {
+    background: #e5e7eb;
+    color: #374151;
+    padding: 12px 20px;
+    border-radius: 10px;
+    cursor: pointer;
+    border: none;
+    font-weight: 600;
+}
+
+.btn-muted:hover {
+    background: #d1d5db;
+}
+
+/* speaker_edit.css — session & expertise checkbox styling for edit page */
+
+/* Container layout */
+.session-checkboxes-edit,
+.expertise-checkboxes-edit {
+    margin-top: 8px;
+}
+
+/* When Django renders CheckboxSelectMultiple it outputs a <ul> with LI items.
+   Target that default structure for a neat responsive grid. */
+ul.checkboxselectmultiple {
+    list-style: none;
+    padding-left: 0;
+    margin: 6px 0 0 0;
+
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+    gap: 10px;
+}
+
+/* Individual checkbox item (li) */
+ul.checkboxselectmultiple li {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+
+    background: var(--card-subtle);
+    padding: 8px 10px;
+    border-radius: 10px;
+    border: 1px solid var(--card-border);
+}
+
+/* Checkboxes themselves */
+ul.checkboxselectmultiple input[type="checkbox"] {
+    width: 16px;
+    height: 16px;
+    margin: 0;
+}
+
+/* Label text */
+ul.checkboxselectmultiple label {
+    margin: 0;
+    font-weight: 500;
+    color: var(--text);
+    cursor: pointer;
+}
+
+/* Hover effect */
+ul.checkboxselectmultiple li:hover {
+    border-color: var(--primary);
+}
+
+/* Small screens: single column for readability */
+@media (max-width: 640px) {
+    ul.checkboxselectmultiple {
+        grid-template-columns: 1fr;
+    }
+}

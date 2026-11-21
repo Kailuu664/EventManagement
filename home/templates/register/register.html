@@ -1,0 +1,49 @@
+{% load static %}
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Register - Event Management</title>
+    <link rel="stylesheet" href="{% static 'css/home.css' %}">
+    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;700&display=swap" rel="stylesheet">
+    <link rel="shortcut icon" type="image/png" href="{% static 'favicon.ico' %}"/>
+</head>
+<body class="form-page">
+    <div class="form-container glass-effect">
+        <h2 class="form-header">Create Account</h2>
+        {% if messages %}
+            {% for m in messages %}
+                <p class="auth-error">{{ m }}</p>
+            {% endfor %}
+        {% endif %}
+        <form method="POST" class="auth-form">
+            {% csrf_token %}
+            <label for="reg-username">Username</label>
+            <input type="text" id="reg-username" name="username" placeholder="Choose a username" required>
+
+            <label for="reg-email">Email</label>
+            <input type="text" id="reg-email" name="email" placeholder="Enter your Email" required>
+
+            <label for="reg-firstname">First Name</label>
+            <input type="text" id="reg-firstname" name="firstname" placeholder="Enter your first name" required>
+
+            <label for="reg-lastname">Last Name</label>
+            <input type="text" id="reg-lastname" name="lastname" placeholder="Enter your last name" required>
+
+            <label for="reg-contact">Contact</label>
+            <input type="text" id="reg-contact" name="contact" placeholder="Enter your contact number (optional)">
+
+            <label for="reg-password">Password</label>
+            <input type="password" id="reg-password" name="password" placeholder="Create a password" required>
+
+            <label for="reg-confirm-password">Confirm Password</label>
+            <input type="password" id="reg-confirm-password" name="confirm-password" placeholder="Confirm your password" required>
+            
+            <button type="submit" class="auth-btn">Register</button>
+        </form>
+        <p class="form-footer">Already have an account? <a href="{% url 'login' %}" class="form-link">Log In</a></p>
+    </div>
+</body>
+</html>

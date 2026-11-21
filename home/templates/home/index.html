@@ -1,0 +1,42 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Event Management System</title>
+    <link rel="stylesheet" href="{% static 'css/home.css'%}">
+    <link rel="shortcut icon" type="image/png" href="{% static 'favicon.png' %}"/>
+
+    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@700&family=Roboto+Slab:wght@400;500&display=swap" rel="stylesheet">
+</head>
+<body class="landing-page">
+    <div class="landing-container">
+
+        <div class="landing-left">
+            <h1>Event Management System</h1>
+            <h2>Organize. Plan. Simplify.</h2>
+            <p>Our platform helps you manage all your events seamlessly—from scheduling to ticketing, registration, and tracking attendees. Experience an organized and smooth workflow like never before.</p>
+
+            {% if not request.user.is_authenticated %}
+                <div class="buttons">
+                    <a href="{% url 'register' %}" class="btn solid">Register</a>
+                    <a href="{% url 'login' %}" class="btn outline">Log In</a>
+                </div>
+            {% else %}
+                <div class="buttons">
+                    <a href="{% url 'dashboard:index' %}" class="btn solid">Go to Dashboard</a>
+                </div>
+            {% endif %}
+        </div>
+
+        <div class="landing-right">
+            <div class="animated-ring ring-1"></div>
+            <div class="animated-ring ring-2"></div>
+            <div class="animated-ring ring-3"></div>
+        </div>
+
+    </div>
+
+</body>
+</html>

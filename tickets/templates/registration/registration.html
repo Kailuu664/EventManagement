@@ -1,0 +1,176 @@
+{% extends "default/base.html" %}
+{% load static %}
+{% block title %}Registrations{% endblock %}
+
+{% block active_registrations %}active{% endblock %}
+
+{% block new_css %}
+<link rel="stylesheet" href="{% static 'css/styles.css' %}">
+<style>
+/* small page-specific overrides */
+.stat-row { display:flex; gap:18px; margin:18px 0; }
+.stat { background:var(--card-bg); padding:18px; border-radius:10px; min-width:120px; border:1px solid var(--card-border); text-align:center;}
+.search-row { display:flex; gap:12px; align-items:center; margin:16px 0;}
+.reg-table { width:100%; border-collapse:collapse; background:var(--card-bg); border:1px solid var(--card-border); border-radius:10px; overflow:hidden; }
+.reg-table th, .reg-table td { padding:12px 16px; text-align:left; font-size:14px; border-bottom:1px solid var(--card-subtle); }
+.modal-backdrop { position:fixed; inset:0; background:rgba(0,0,0,0.45); display:none; justify-content:center; align-items:flex-start; padding-top:60px; z-index:50; }
+.modal { background:var(--surface); border-radius:8px; width:800px; padding:22px; box-shadow:0 16px 40px rgba(0,0,0,0.25); }
+.form-grid { display:grid; grid-template-columns: 1fr 1fr; gap:12px 18px; }
+.input { width:95%; padding:10px 12px; border-radius:8px; border:1px solid var(--card-border); background:var(--card-subtle); }
+.btn { border:none; padding:10px 14px; border-radius:10px; cursor:pointer; }
+.btn-primary { background: linear-gradient(90deg,#0e1220,#0b0712); color:#fff; }
+.small-muted { font-size:12px; color:var(--text-light); }
+.badge { display:inline-block; padding:6px 10px; border-radius:14px; background:var(--card-subtle); font-size:12px; }
+/* Base pill style */
+.filter-tag {
+    padding: 6px 14px;
+    border-radius: 14px;
+    font-size: 12px;
+    cursor: pointer;
+    border: 1px solid var(--card-border);
+    background: var(--card-subtle);
+    color: var(--text);
+    transition: 0.2s;
+    user-select: none;
+}
+
+/* Hover style */
+.filter-tag:hover {
+    opacity: 0.85;
+}
+
+/* ACTIVE COLORS PER STATUS */
+.filter-tag.active {
+    color: white;
+    border-color: transparent;
+}
+
+.filter-tag.all.active {
+    background: #4c5fe2;
+}
+
+.filter-tag.confirmed.active {
+    background: #2ecc71;
+}
+
+.filter-tag.pending.active {
+    background: #f1c40f;
+    color: black !important;
+}
+
+.filter-tag.cancelled.active {
+    background: #e74c3c;
+}
+</style>
+{% endblock %}
+
+{% block content %}
+<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;">
+  <div>
+    <h2>Registrations Management</h2>
+    <div class="small-muted">Track and manage event registrations</div>
+  </div>
+  <div style="display:flex;gap:10px;">
+    <button id="exportBtn" class="btn">⬇ Export</button>
+    <button id="newRegBtn" class="btn btn-primary">+ New Registration</button>
+  </div>
+</div>
+
+<div class="stat-row">
+  <div class="stat"><div style="font-weight:700;" id="statTotal">0</div><div class="small-muted">Total</div></div>
+  <div class="stat"><div style="font-weight:700;" id="statConfirmed">0</div><div class="small-muted">Confirmed</div></div>
+  <div class="stat"><div style="font-weight:700;" id="statPending">0</div><div class="small-muted">Pending</div></div>
+  <div class="stat"><div style="font-weight:700;" id="statCancelled">0</div><div class="small-muted">Cancelled</div></div>
+</div>
+
+<div class="search-row">
+  <div style="display:flex; gap:8px; align-items:center;">
+    <input id="searchInput" class="input" placeholder="Search by name, email, or event...">
+    <button id="searchBtn" class="btn btn-primary" style="padding:8px 12px;">Search</button>
+</div>
+
+<div style="margin-left:auto; display:flex; gap:8px;">
+
+    <span class="filter-tag all active" data-filter="all">All</span>
+<span class="filter-tag confirmed" data-filter="confirmed">Confirmed</span>
+<span class="filter-tag pending" data-filter="pending">Pending</span>
+<span class="filter-tag cancelled" data-filter="cancelled">Cancelled</span>
+  </div>
+</div>
+
+<div style="margin-top:10px;">
+  <table class="reg-table" id="regsTable">
+    <thead>
+      <tr><th>Attendee</th><th>Event</th><th>Event Date</th><th>Ticket Type</th><th>Status</th><th>Amount</th><th>Registration Date</th></tr>
+    </thead>
+    <tbody id="regsTbody">
+      <!-- filled by JS -->
+    </tbody>
+  </table>
+</div>
+
+<!-- Modal -->
+<div id="modalBackdrop" class="modal-backdrop">
+  <div class="modal" role="dialog" aria-modal="true">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+      <h3 style="margin:0;">Create New Registration</h3>
+      <button id="closeModal" class="btn">✕</button>
+    </div>
+
+    <form id="createRegForm">
+      {% csrf_token %}
+      <div class="form-grid">
+        <div>
+          <label class="small-muted">User *</label>
+          <select id="userSelect" class="input" required>
+            <option value="">Select user</option>
+          </select>
+        </div>
+
+        <div>
+          <label class="small-muted">Event (from ticket)</label>
+          <input id="eventInfo" class="input" readonly placeholder="Event will be populated from ticket">
+        </div>
+
+        <div>
+          <label class="small-muted">Available Tickets *</label>
+          <select id="ticketSelect" class="input" required>
+            <option value="">Select ticket</option>
+          </select>
+        </div>
+
+        <div>
+          <label class="small-muted">Ticket Type</label>
+          <input id="ticketType" class="input" readonly placeholder="Type will be populated">
+        </div>
+
+        <div>
+          <label class="small-muted">Event Date</label>
+          <input id="eventDate" class="input" readonly placeholder="Event date">
+        </div>
+
+        <div>
+          <label class="small-muted">Amount (₱) *</label>
+          <input id="amountInput" class="input" type="number" min="0" step="0.01" required value="0">
+        </div>
+      </div>
+
+      <div style="display:flex;justify-content:flex-end;margin-top:14px;gap:8px;">
+        <button type="button" id="cancelBtn" class="btn">Cancel</button>
+        <button type="submit" class="btn btn-primary">Create Registration</button>
+      </div>
+      <div id="formError" class="small-muted" style="color:#c0392b;margin-top:8px;display:none;"></div>
+    </form>
+  </div>
+</div>
+
+
+<script>
+    const API_USERS_URL = "{% url 'tickets:api_users' %}";
+    const API_USER_TICKETS_URL = "{% url 'tickets:api_user_tickets' %}";
+    const API_REGISTRATIONS_LIST_URL = "{% url 'tickets:api_registrations_list' %}";
+    const API_CREATE_REGISTRATION_URL = "{% url 'tickets:api_create_registration' %}";
+</script>
+
+<script src="{% static 'js/registration.js' %}"></script>
+{% endblock %}

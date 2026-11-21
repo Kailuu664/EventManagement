@@ -1,0 +1,348 @@
+.page-title {
+    font-size: 22px;
+    font-weight: 600;
+    margin-bottom: 4px;
+}
+
+.page-subtext {
+    color: var(--text-light);
+    margin-bottom: 22px;
+}
+
+/* --- Stats Row --- */
+.stats-row {
+    display: flex;
+    gap: 18px;
+    margin-bottom: 26px;
+    flex-wrap: wrap;
+}
+
+.stat-card {
+    background: var(--surface);
+    padding: 18px;
+    border-radius: 14px;
+    min-width: 150px;
+    flex: 1;
+    border: 1px solid var(--card-border);
+}
+
+.stat-card h3 {
+    margin: 0;
+    font-size: 22px;
+}
+
+.stat-card span {
+    color: var(--text-light);
+    font-size: 13px;
+}
+
+/* --- Pricing Tiers --- */
+.tier-cards {
+    display: flex;
+    gap: 20px;
+    flex-wrap: wrap;
+}
+
+/* Base card */
+.tier-card {
+    flex: 1;
+    min-width: 220px;
+    max-width: 260px;
+    padding: 0;
+    border-radius: 16px;
+    overflow: hidden;
+    background: var(--surface);
+    border: 1px solid var(--card-border);
+    transition: 0.25s ease;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+}
+
+.tier-card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 5px 12px rgba(0, 0, 0, 0.07);
+}
+
+/* Header / price section */
+.tier-header {
+    padding: 18px;
+    color: white;
+    background: linear-gradient(135deg, var(--primary), #2563eb);
+}
+
+.tier-header.vip {
+    background: linear-gradient(135deg, #a855f7, #7e22ce);
+}
+
+.tier-header.premium {
+    background: linear-gradient(135deg, #3b82f6, #1d4ed8);
+}
+
+.tier-header.regular {
+    background: linear-gradient(135deg, #22c55e, #15803d);
+}
+
+.tier-header.early {
+    background: linear-gradient(135deg, #f59e0b, #b45309);
+}
+
+.tier-header.student {
+    background: linear-gradient(135deg, #6366f1, #4338ca);
+}
+
+/* Title + price */
+.tier-header .tier-label {
+    font-size: 14px;
+    font-weight: 700;
+    text-transform: uppercase;
+    opacity: 0.85;
+}
+
+.tier-header h2 {
+    margin: 4px 0 0;
+    font-size: 28px;
+    font-weight: 700;
+}
+
+/* Features list */
+.tier-body {
+    padding: 16px 20px 22px;
+}
+
+.tier-body ul {
+    padding-left: 18px;
+}
+
+.tier-body li {
+    margin-bottom: 6px;
+    color: var(--text-light);
+}
+
+
+/* --- Filters Row --- */
+.filter-row {
+    margin-top: 30px;
+    display: flex;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 12px;
+}
+
+.search-form input {
+    padding: 10px 12px;
+    border: 1px solid var(--card-border);
+    border-radius: 10px;
+    width: 260px;
+    background: var(--surface);
+    color: var(--text);
+}
+
+.status-filters {
+    display: flex;
+    overflow-x: auto;
+    gap: 10px;
+}
+
+.filter-pill {
+    padding: 8px 18px;
+    background: var(--card-bg);
+    border-radius: 20px;
+    text-decoration: none;
+    color: var(--text);
+    font-size: 13px;
+    border: 1px solid var(--card-border);
+}
+
+.filter-pill.active {
+    background: var(--primary);
+    color: white;
+}
+
+/* --- Ticket Table --- */
+.ticket-table-wrapper {
+    margin-top: 25px;
+    background: var(--surface);
+    padding: 20px;
+    border-radius: 16px;
+    border: 1px solid var(--card-border);
+}
+
+.ticket-table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+.ticket-table th {
+    text-align: left;
+    padding-bottom: 10px;
+    font-size: 13px;
+    color: var(--text-light);
+}
+
+.ticket-table td {
+    padding: 12px 0;
+    border-top: 1px solid var(--card-border);
+}
+
+/* Status badges */
+.status-badge {
+    padding: 4px 10px;
+    border-radius: 8px;
+    font-size: 12px;
+    text-transform: capitalize;
+}
+
+.status-badge.available {
+    background: #d1fae5;
+    color: #065f46;
+}
+
+.status-badge.sold {
+    background: #dbeafe;
+    color: #1e3a8a;
+}
+
+.status-badge.cancelled {
+    background: #fee2e2;
+    color: #991b1b;
+}
+
+.download-btn {
+    padding: 8px 10px;
+    border-radius: 8px;
+    background: var(--card-subtle);
+    border: none;
+    cursor: pointer;
+}
+
+.empty-msg {
+    text-align: center;
+    padding: 22px;
+}
+
+.search-wrapper {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.search-btn {
+    padding: 10px 14px;
+    background: var(--primary);
+    border: none;
+    color: white;
+    border-radius: 10px;
+    cursor: pointer;
+    font-size: 14px;
+    transition: 0.25s;
+}
+
+.search-btn:hover {
+    opacity: 0.85;
+}
+
+.ticket-actions {
+    display: flex;
+    justify-content: flex-end;
+    margin-bottom: 22px;
+    gap: 12px;
+}
+
+.export-btn,
+.generate-btn {
+    padding: 10px 18px;
+    border-radius: 10px;
+    font-size: 14px;
+    cursor: pointer;
+    border: none;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.export-btn {
+    background: var(--surface);
+    border: 1px solid var(--card-border);
+    color: var(--text);
+}
+
+.generate-btn {
+    background: black;
+    color: white;
+    font-weight: 600;
+}
+
+.dark-mode .generate-btn {
+    background: var(--primary);
+    color: white;
+}
+
+.generate-btn:hover,
+.export-btn:hover {
+    opacity: 0.85;
+}
+
+.modal-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.55);
+    display: none;
+    justify-content: center;
+    align-items: center;
+    z-index: 2000;
+}
+
+.modal-box {
+    background: var(--surface);
+    padding: 26px;
+    width: 380px;
+    border-radius: 16px;
+    border: 1px solid var(--card-border);
+}
+
+.modal-box h3 {
+    margin-top: 0;
+    margin-bottom: 16px;
+    font-size: 18px;
+    font-weight: 600;
+}
+
+.modal-box select,
+.modal-box input {
+    width: 100%;
+    padding: 10px 12px;
+    background: var(--surface);
+    border: 1px solid var(--card-border);
+    border-radius: 8px;
+    margin-bottom: 12px;
+    color: var(--text);
+}
+
+.modal-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 12px;
+    margin-top: 10px;
+}
+
+.cancel-btn {
+    padding: 8px 14px;
+    border-radius: 8px;
+    background: var(--card-bg);
+    border: 1px solid var(--card-border);
+    cursor: pointer;
+}
+
+.confirm-btn {
+    padding: 8px 14px;
+    border-radius: 8px;
+    background: var(--primary);
+    border: none;
+    color: white;
+    cursor: pointer;
+}
+
+.download-btn.disabled {
+    background: #d1d5db;
+    color: #6b7280;
+    cursor: not-allowed;
+}

@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <style>
+        body { font-family: DejaVu Sans, sans-serif; padding: 20px; }
+        table { width: 100%; border-collapse: collapse; margin-top: 20px; }
+        th, td { padding: 8px; border: 1px solid #ccc; font-size: 13px; }
+        th { background: #eee; }
+        h2 { margin-bottom: 0; }
+    </style>
+</head>
+<body>
+
+<h2>Payments Report</h2>
+<p>Total Records: {{ payments.count }}</p>
+
+<table>
+    <thead>
+        <tr>
+            <th>ID</th>
+            <th>User</th>
+            <th>Event</th>
+            <th>Ticket</th>
+            <th>Amount</th>
+            <th>Status</th>
+            <th>Method</th>
+            <th>Date</th>
+        </tr>
+    </thead>
+
+    <tbody>
+    {% for p in payments %}
+        <tr>
+            <td>{{ p.id }}</td>
+            <td>{{ p.user.username }}</td>
+            <td>{{ p.event.title }}</td>
+            <td>{% if p.ticket %}{{ p.ticket.ticket_type }}{% else %}-{% endif %}</td>
+            <td>{{ p.amount|floatformat:2 }} pesos</td>
+            <td>{{ p.status }}</td>
+            <td>{{ p.method }}</td>
+            <td>{{ p.transaction_date|date:"M d, Y" }}</td>
+        </tr>
+    {% endfor %}
+    </tbody>
+</table>
+
+</body>
+</html>

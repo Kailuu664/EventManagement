@@ -1,0 +1,64 @@
+{% extends "default/base.html" %}
+{% load static %}
+
+{% block title %}Events{% endblock %}
+
+{% block active_events %}active{% endblock %}
+
+{% block new_css %}
+<link rel="stylesheet" href="{% static 'css/events.css' %}">
+{% endblock %}
+
+
+{% block content %}
+<h2>Edit Event</h2>
+
+<div class="edit-event-container">
+<form method="POST" class="edit-event-form">
+    {% csrf_token %}
+
+    <div>
+        <label>Event Name</label>
+        <input type="text" name="title" value="{{ event.title }}" required>
+    </div>
+
+    <div>
+        <label>Date</label>
+        <input type="date" name="date" value="{{ event.date|date:'Y-m-d' }}">
+    </div>
+
+    <div>
+        <label>Time</label>
+        <input type="time" name="time" value="{{ event.time|time:'H:i' }}">
+    </div>
+
+    <div>
+        <label>Venue</label>
+        <input type="text" name="venue" value="{{ event.venue }}" required>
+    </div>
+
+    <div>
+        <label>Capacity</label>
+        <input type="number" name="capacity" value="{{ event.capacity }}" required>
+    </div>
+
+    <div class="full">
+        <label>Description</label>
+        <textarea name="description" rows="4">{{ event.description }}</textarea>
+    </div>
+
+    <div class="full">
+        <label>Event Type</label>
+        <select name="event_type">
+            {% for key, label in event.EVENT_TYPES %}
+                <option value="{{ key }}" {% if event.event_type == key %}selected{% endif %}>
+                    {{ label }}
+                </option>
+            {% endfor %}
+        </select>
+    </div>
+
+    <button type="submit" class="submit-btn full">Save Changes</button>
+</form>
+</div>
+{% endblock %}

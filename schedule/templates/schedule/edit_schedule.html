@@ -1,0 +1,85 @@
+{% extends "default/base.html" %}
+{% load static %}
+{% block active_schedule %}active{% endblock %}
+
+{% block title %}Edit Session{% endblock %}
+
+{% block new_css %}
+<link rel="stylesheet" href="{% static 'css/schedule.css' %}">
+{% endblock %}
+
+{% block content %}
+
+<div class="edit-wrapper">
+
+    <h2 class="edit-title">Edit Session</h2>
+    <p style="color:var(--text-light); margin-bottom:20px;">
+        Editing: <strong>{{ session.title }}</strong>
+    </p>
+
+    <form method="POST">
+        {% csrf_token %}
+        {{ form.non_field_errors }}
+
+        <div class="edit-grid">
+
+            <div>
+                <label>{{ form.event.label }}</label>
+                {{ form.event }}
+            </div>
+
+            <div>
+                <label>{{ form.category.label }}</label>
+                {{ form.category }}
+            </div>
+
+            <div class="edit-grid-full">
+                <label>{{ form.title.label }}</label>
+                {{ form.title }}
+            </div>
+
+            <div>
+                <label>{{ form.date.label }}</label>
+                {{ form.date }}
+            </div>
+
+            <div>
+                <label>{{ form.capacity.label }}</label>
+                {{ form.capacity }}
+            </div>
+
+            <div>
+                <label>{{ form.start_time.label }}</label>
+                {{ form.start_time }}
+            </div>
+
+            <div>
+                <label>{{ form.end_time.label }}</label>
+                {{ form.end_time }}
+            </div>
+
+            <div>
+                <label>{{ form.location.label }}</label>
+                {{ form.location }}
+            </div>
+
+            <div>
+                <label>{{ form.speakers.label }}</label>
+                {{ form.speakers }}
+            </div>
+
+            <div class="edit-grid-full">
+                <label>{{ form.description.label }}</label>
+                {{ form.description }}
+            </div>
+
+            <div class="save-btn-wrapper">
+                <button class="save-btn">Save Changes</button>
+            </div>
+
+        </div>
+    </form>
+
+</div>
+
+{% endblock %}

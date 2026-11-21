@@ -1,0 +1,40 @@
+{% extends "default/base.html" %}
+{% load static %}
+
+{% block title %}Events{% endblock %}
+
+{% block active_events %}active{% endblock %}
+
+{% block content %}
+<div class="event-view-container">
+    {% block new_css %}
+    <link rel="stylesheet" href="{% static 'css/events.css' %}">
+    {% endblock %}
+
+    <h1>{{ event.title }}</h1>
+
+    <div class="event-detail-box">
+        <p><strong>Date:</strong> {{ event.date }}</p>
+        <p><strong>Time:</strong> {{ event.time }}</p>
+        <p><strong>Venue:</strong> {{ event.venue }}</p>
+        <p><strong>Capacity:</strong> {{ event.capacity }}</p>
+        <p><strong>Description:</strong><br>{{ event.description }}</p>
+
+        <p><strong>Event Type:</strong> 
+            <span class="event-type-tag {{ event.event_type }}">{{ event.event_type|capfirst }}</span>
+        </p>
+    </div>
+
+    <h3>Registrations</h3>
+    <div class="reg-list">
+        {% for reg in registrations %}
+            <div class="reg-item">
+                {{ reg.user.username }} — {{ reg.payment_status }}
+            </div>
+        {% empty %}
+            <p>No attendees yet.</p>
+        {% endfor %}
+    </div>
+
+</div>
+{% endblock %}

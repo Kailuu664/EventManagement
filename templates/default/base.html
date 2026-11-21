@@ -1,0 +1,162 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Event Management System{% endblock %}</title>
+    <link rel="stylesheet" href="{% static 'css/styles.css' %}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+    <link rel="shortcut icon" type="image/png" href="{% static 'favicon.png' %}"/>
+    {% block new_css %} {% endblock %}
+</head>
+
+<body {% if request.user.is_authenticated %}data-current-user="{{ request.user.id }}"{% endif %}>
+    <!-- HEADER (Logo + Profile) -->
+    <header class="header">
+        <div class="container header-content">
+            <div class="logo-area">
+                <div class="logo-icon">
+                    <i class="fa-solid fa-calendar-days"></i>
+                </div>
+                <div class="logo-text">
+                    <h1>Event Management System</h1>
+                    <span>Streamline your event planning and execution</span>
+                </div>
+            </div>
+
+            <div class="header-right">
+
+                <div class="theme-switcher">
+                    <select id="themeSelector">
+                        <option value="system">System</option>
+                        <option value="light">Light</option>
+                        <option value="dark">Dark</option>
+                    </select>
+                </div>
+
+                <div class="profile-wrapper">
+
+                    <div class="profile-area">
+
+                        <div class="profile-circle">
+                            {% if request.user.first_name and request.user.last_name %}
+                                {{ request.user.first_name|first|upper }}{{ request.user.last_name|first|upper }}
+                            {% elif request.user.first_name %}
+                                {{ request.user.first_name|first|upper }}
+                            {% else %}
+                                {{ request.user.username|first|upper }}
+                            {% endif %}
+                        </div>
+
+                        <div class="profile-text">
+                            <strong>
+                                {% if request.user.first_name or request.user.last_name %}
+                                    {{ request.user.first_name }} {{ request.user.last_name }}
+                                {% else %}
+                                    {{ request.user.username }}
+                                {% endif %}
+                            </strong>
+
+                            <span>
+                                {% if request.user.userprofile %}
+                                    {{ request.user.userprofile.role|title }}
+                                {% else %}
+                                    User
+                                {% endif %}
+                            </span>
+                        </div>
+                    </div>
+
+                    <a href="{% url 'logout' %}" class="logout-btn">
+                        <i class="fa-solid fa-right-from-bracket"></i>
+                    </a>
+                </div>
+
+            </div>
+
+        </div>
+    </header>
+
+    <!-- NAVIGATION -->
+    <nav class="navbar">
+        <div class="container nav-items">
+
+            <a href="{% url 'dashboard:index' %}"
+              class="nav-btn {% block active_dashboard %}{% endblock %}">
+                <i class="fa-solid fa-chart-line"></i> Dashboard
+            </a>
+
+            <a href="{% url 'events:event_index' %}"
+              class="{% block active_events %}{% endblock %}">
+                <i class="fa-solid fa-calendar"></i> Events
+            </a>
+
+            <a href="{% url 'schedule:index' %}"
+              class="{% block active_schedule %}{% endblock %}">
+                <i class="fa-solid fa-clock"></i> Schedule
+            </a>
+
+            <a href="{% url 'events:speaker_index' %}"
+              class="{% block active_speakers %}{% endblock %}">
+                <i class="fa-solid fa-users"></i> Speakers
+            </a>
+
+            <a href="{% url 'tickets:tickets_index' %}"
+              class="{% block active_tickets %}{% endblock %}">
+                <i class="fa-solid fa-ticket"></i> Ticketing
+            </a>
+
+            <a href="{% url 'payments:index' %}"
+              class="{% block active_payments %}{% endblock %}">
+                <i class="fa-solid fa-money-bill"></i> Payments
+            </a>
+
+            <a href="{% url 'tickets:registrations_index' %}"
+              class="{% block active_registrations %}{% endblock %}">
+                <i class="fa-solid fa-id-badge"></i> Registrations
+            </a>
+
+            <a href="{% url 'tickets:check_in_index' %}"
+              class="{% block active_check_in %}{% endblock %}">
+                <i class="fa-solid fa-qrcode"></i> Check-In
+            </a>
+
+            <a href="{% url 'users:index' %}"
+              class="{% block active_users %}{% endblock %}">
+                <i class="fa-solid fa-users-gear"></i> Users
+            </a>
+
+        </div>
+    </nav>
+
+
+    <!-- PAGE CONTENT -->
+    <main class="container page-content">
+        {% if messages %}
+        <div class="alert-container">
+            {% for message in messages %}
+                <div class="alert-box {{ message.tags }}">
+                    <span class="alert-icon">
+                        {% if message.tags == "success" %}
+                            ✓
+                        {% elif message.tags == "error" %}
+                            ⚠
+                        {% elif message.tags == "warning" %}
+                            !
+                        {% else %}
+                            •
+                        {% endif %}
+                    </span>
+                    <span class="alert-text">{{ message }}</span>
+                </div>
+            {% endfor %}
+        </div>
+        {% endif %}
+        
+        {% block content %}
+        {% endblock %}
+    </main>
+<script src="{% static 'js/themeSwitch.js' %}"></script>
+</body>
+</html>

@@ -1,0 +1,330 @@
+{% extends "default/base.html" %}
+{% load static %}
+{% block title %}Schedule & Agenda{% endblock %}
+{% block active_schedule %}active{% endblock %}
+
+{% block new_css %}
+<link rel="stylesheet" href="{% static 'css/schedule.css' %}">
+{% endblock %}
+
+{% block content %}
+<div class="page-top" style="display:flex; justify-content:space-between; align-items:center; margin-bottom:18px;">
+    <div>
+        <h2>Schedule & Agenda Management</h2>
+        <p style="margin:4px 0 0 0; color:var(--text-light)">Manage sessions, speakers, and time slots</p>
+    </div>
+    <div>
+        <button id="openAddSession" class="primary-pill">+ Add Session</button>
+    </div>
+</div>
+
+<!-- Top stat cards -->
+<div style="display:flex; gap:16px; margin-bottom:18px;">
+    <div class="card small-card">
+        <div class="card-title">Total Sessions</div>
+        <div class="card-value">{{ total_sessions }}</div>
+    </div>
+    <div class="card small-card">
+        <div class="card-title">Categories</div>
+        <div class="card-value">{{ category_count }}</div>
+    </div>
+    <div class="card small-card">
+        <div class="card-title">Total Speakers</div>
+        <div class="card-value">{{ speaker_count }}</div>
+    </div>
+    <div class="card small-card">
+        <div class="card-title">Events</div>
+        <div class="card-value">{{ events_count }}</div>
+    </div>
+</div>
+
+<!-- Filters: Events, search and category chips -->
+<div style="margin-bottom:16px;">
+    <form method="get" id="filtersForm" style="display:flex; gap:10px; align-items:center; flex-wrap:wrap;">
+        <select name="event" onchange="document.getElementById('filtersForm').submit();" style="padding:8px; border-radius:8px;">
+            <option value="">All Events</option>
+            {% for e in events %}
+                <option value="{{ e.id }}" {% if active_event == e.id %}selected{% endif %}>{{ e.title }}</option>
+            {% endfor %}
+        </select>
+
+        <!-- Search -->
+        <input type="search" name="q" placeholder="Search sessions, speakers or events..." value="{{ request.GET.q }}" style="padding:8px; border-radius:8px; min-width:260px;" />
+
+        <div class="category-chips" style="display:flex; gap:8px; flex-wrap:wrap;">
+            <a href="{% url 'schedule:index' %}?{% if request.GET.q %}q={{ request.GET.q }}&{% endif %}{% if request.GET.event %}event={{ request.GET.event }}&{% endif %}" class="chip {% if not active_category %}chip-active{% endif %}">All Categories</a>
+            {% for c in categories %}
+                <a href="?{% if request.GET.q %}q={{ request.GET.q }}&{% endif %}{% if active_event %}event={{ active_event }}&{% endif %}category={{ c.id }}" class="chip {% if active_category == c.id %}chip-active{% endif %}">
+                    {{ c.name }}
+                </a>
+            {% endfor %}
+        </div>
+    </form>
+</div>
+
+<!-- Sessions grouped by date -->
+{% if grouped_sessions %}
+    {% for session_date, sessions in grouped_sessions.items %}
+        <div class="date-group">
+            <div class="date-header">
+                <i class="fa-regular fa-calendar"></i>
+                <strong>{{ session_date|date:"l, F j, Y" }}</strong>
+            </div>
+
+            <div class="sessions-list">
+                {% for s in sessions %}
+                    <div class="session-card">
+
+                      <div class="session-main">
+
+                          <div class="session-left">
+                              <span class="badge">
+                                  {% if s.category %}{{ s.category.name }}{% else %}General{% endif %}
+                              </span>
+
+                              <h3 class="session-title">{{ s.title }}</h3>
+
+                              <!-- new: event title under session title -->
+                              <div style="font-size:13px; color:var(--text-light); margin-bottom:6px;">
+                                  <i class="fa-solid fa-calendar-days"></i> {{ s.event.title }}
+                              </div>
+
+                              <p class="session-description">
+                                  {{ s.description|truncatechars:120 }}
+                              </p>
+
+                              <div class="session-meta">
+                                  <span>
+                                      <i class="fa-regular fa-user"></i>
+                                      {% for sp in s.speakers.all %}
+                                          {{ sp.name }}{% if not forloop.last %}, {% endif %}
+                                      {% empty %}
+                                          — 
+                                      {% endfor %}
+                                  </span>
+
+                                  <span><i class="fa-solid fa-location-dot"></i> {{ s.location }}</span>
+
+                                  <span><i class="fa-solid fa-users"></i> Capacity: {{ s.capacity }}</span>
+                              </div>
+                          </div>
+
+                          <div class="session-right">
+                              <!-- TIME stays at top right -->
+                              <span class="session-time">
+                                  {{ s.start_time|time:"H:i" }} - {{ s.end_time|time:"H:i" }}
+                              </span>
+                          </div>
+
+                      </div>
+
+                      <!-- NEW: fixed bottom-right action bar -->
+                      <div class="session-footer">
+                          <a href="{% url 'schedule:edit' s.id %}" class="icon-btn">
+                              <i class="fa-regular fa-pen-to-square"></i>
+                          </a>
+
+                          <a class="icon-btn text-danger" onclick="openDeleteModal('{{ s.id }}')">
+                              <i class="fa-regular fa-trash-can"></i>
+                          </a>
+                      </div>
+
+                  </div>
+
+                {% endfor %}
+            </div>
+        </div>
+    {% endfor %}
+{% else %}
+    <p>No sessions found.</p>
+{% endif %}
+
+<!-- Add Session Modal (simple) -->
+<div id="addSessionModal" class="modal hidden">
+    <div class="modal-inner">
+        <div class="modal-header">
+          <h2>Add New Session</h2>
+            <button id="closeAddSession" class="close-btn" onclick="closeAddModal()">
+                <i class="fa-solid fa-xmark"></i>
+            </button>
+        </div>
+        <div class="modal-body">
+            <form method="post" action="{% url 'schedule:index' %}" id="addSessionForm">
+                {% csrf_token %}
+                {{ form.non_field_errors }}
+                <div style="display:grid; grid-template-columns:1fr 1fr; gap:12px;">
+                    <div>
+                        {{ form.event.label_tag }}<br>
+                        {{ form.event }}
+                        {{ form.event.errors }}
+                    </div>
+                    <div>
+                        {{ form.category.label_tag }}<br>
+                        {{ form.category }}
+                        {{ form.category.errors }}
+                    </div>
+
+                    <div style="grid-column:1 / -1;">
+                        {{ form.title.label_tag }}<br>
+                        {{ form.title }}
+                        {{ form.title.errors }}
+                    </div>
+
+                    <div>
+                        {{ form.date.label }}<br>
+                        {{ form.date }}
+                        {{ form.date.errors }}
+                    </div>
+                    <div>
+                        {{ form.capacity.label }}<br>
+                        {{ form.capacity }}
+                        {{ form.capacity.errors }}
+                    </div>
+
+                    <div>
+                        {{ form.start_time.label_tag }}<br>
+                        {{ form.start_time }}
+                        {{ form.start_time.errors }}
+                    </div>
+                    <div>
+                        {{ form.end_time.label_tag }}<br>
+                        {{ form.end_time }}
+                        {{ form.end_time.errors }}
+                    </div>
+
+                    <div>
+                        {{ form.location.label_tag }}<br>
+                        {{ form.location }}
+                        {{ form.location.errors }}
+                    </div>
+                    <div>
+                        {{ form.speakers.label_tag }}<br>
+                        {{ form.speakers }}
+                        {{ form.speakers.errors }}
+                    </div>
+
+                    <div style="grid-column:1 / -1;">
+                        {{ form.description.label_tag }}<br>
+                        {{ form.description }}
+                        {{ form.description.errors }}
+                    </div>
+                </div>
+
+                <div style="display:flex; justify-content:flex-end; margin-top:12px;">
+                    <button type="submit" class="primary-pill">Add Session</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<div id="deleteModal" class="modal hidden">
+    <div class="modal-inner" style="max-width:400px;">
+        <h3>Confirm Delete</h3>
+        <p>Are you sure you want to delete this session?</p>
+
+        <div style="display:flex; justify-content:flex-end; gap:10px; margin-top:20px;">
+            <button class="close-btn" onclick="closeDeleteModal()">Cancel</button>
+            <a id="confirmDeleteBtn" class="primary-pill" style="background:#e74c3c;">Delete</a>
+        </div>
+    </div>
+</div>
+
+<!-- small inline script for autofill & client validation -->
+<script>
+    (function(){
+        // events_data injected by the view
+        const eventsData = {{ events_data|safe }};
+
+        // modal controls
+        const addBtn = document.getElementById('openAddSession');
+        const addModal = document.getElementById('addSessionModal');
+        const closeAdd = document.getElementById('closeAddSession');
+
+        addBtn && addBtn.addEventListener('click', () => {
+            addModal.classList.remove('hidden');
+        });
+        closeAdd && closeAdd.addEventListener('click', closeAddModal);
+        function closeAddModal(){ addModal.classList.add('hidden'); }
+
+        // autofill date & capacity when event select changes
+        const eventSelect = document.getElementById('id_event');
+        const dateInput = document.getElementById('id_date');
+        const capacityInput = document.getElementById('id_capacity');
+        const startInput = document.getElementById('id_start_time');
+        const endInput = document.getElementById('id_end_time');
+        const addForm = document.getElementById('addSessionForm');
+        const locationInput = document.getElementById('id_location');
+
+        function onEventChange() {
+            if (!eventSelect) return;
+            const vid = eventSelect.value;
+            if (!vid) return;
+            const ev = eventsData[vid];
+            if (!ev) return;
+            if (ev.date) {
+                // set date to event date (yyyy-mm-dd)
+                if (dateInput) dateInput.value = ev.date;
+            }
+            if (typeof ev.capacity !== "undefined") {
+                if (capacityInput) capacityInput.value = ev.capacity;
+            }
+            if (ev.location) {
+                locationInput.value = ev.location;
+            }
+
+                        // disallow selecting date before event date
+            if (ev.date) {
+                dateInput.min = ev.date;  // prevents user from picking earlier date
+            }
+
+        }
+
+        if (eventSelect) {
+            eventSelect.addEventListener('change', onEventChange);
+            // run once in case there is a preselected event
+            onEventChange();
+        }
+
+        // client-side time validation before submit
+        if (addForm) {
+            addForm.addEventListener('submit', function(e){
+                if (!startInput || !endInput) return;
+                const s = startInput.value;
+                const t = endInput.value;
+                if (s && t && s >= t) {
+                    e.preventDefault();
+                    alert('End time must be after start time.');
+                    endInput.focus();
+                    return false;
+                }
+            });
+        }
+
+        // delete modal wiring
+        window.openDeleteModal = function(id) {
+            const modal = document.getElementById('deleteModal');
+            modal.classList.remove('hidden');
+            const confirmBtn = document.getElementById('confirmDeleteBtn');
+            confirmBtn.href = '{% url "schedule:delete" 0 %}'.replace('/0/', '/' + id + '/');
+        }
+        window.closeDeleteModal = function() {
+            document.getElementById('deleteModal').classList.add('hidden');
+            document.getElementById('confirmDeleteBtn').href = '#';
+        }
+    })();
+</script>
+
+<script>
+    window.eventsData = {{ events_data|safe }};
+</script>
+
+<script src="{%static 'js/schedule.js'%}"> </script>
+
+<script>
+    window.scheduleEventsData = {{ events_data|safe }};
+</script>
+
+
+
+{% endblock %}

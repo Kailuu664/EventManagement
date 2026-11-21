@@ -1,0 +1,157 @@
+{% extends "default/base.html" %}
+{% load static %}
+{% block title %}Speakers{% endblock %}
+{% block active_speakers %}active{% endblock %}
+
+{% block new_css %}
+<link rel="stylesheet" href="{% static 'css/speakers.css' %}">
+{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div class="page-title">
+    <h2>Speaker & Performer Management</h2>
+    <p class="muted">Manage speakers, performers, and their assignments</p>
+  </div>
+  <div class="page-actions">
+    <button id="openCreateBtn" class="btn primary">+ Add Speaker</button>
+  </div>
+</div>
+
+<div class="stats-row">
+  <div class="card stat"><div class="stat-number">{{ total_speakers }}</div><div class="stat-label">Total Speakers</div></div>
+  <div class="card stat"><div class="stat-number">{{ speakers|length }}</div><div class="stat-label">Showing</div></div>
+  <div class="card stat"><div class="stat-number">{{ events.count }}</div><div class="stat-label">Total Events</div></div>
+  <div class="card stat"><div class="stat-number">{{ expertise_tags.count }}</div><div class="stat-label">Expertise Tags</div></div>
+</div>
+
+<div class="search-row">
+  <form id="searchForm" method="get" action="{% url 'events:speaker_index' %}">
+    <input type="search" name="q" placeholder="Search by name, event, or expertise..." value="{{ q }}">
+    <button type="submit" class="btn">Search</button>
+    <button id="clearSearch" type="button" class="btn muted">Clear</button>
+  </form>
+</div>
+
+<div id="speakerList" class="speakers-grid">
+  {% for speaker in speakers %}
+    <div class="speaker-card" data-id="{{ speaker.id }}">
+      <div class="avatar">{{ speaker.name|slice:":1" }}</div>
+
+      <div class="speaker-main">
+        <div class="speaker-head">
+          <h3>{{ speaker.name }}</h3>
+          <div class="speaker-controls">
+            <a href="{% url 'events:speaker_edit' speaker.id %}" class="btn small">Edit</a>
+            <button class="btn small danger deleteBtn" data-id="{{ speaker.id }}">Delete</button>
+          </div>
+        </div>
+
+        <div class="speaker-meta">
+          <div class="tags">
+            {% for tag in speaker.expertise.all %}
+              <span class="tag">{{ tag.name }}</span>
+            {% empty %}
+              <span class="muted">No tags</span>
+            {% endfor %}
+          </div>
+        </div>
+
+        <p class="bio">{{ speaker.bio|default:"No bio"|truncatechars:220 }}</p>
+
+        <div class="speaker-footer">
+          <div class="contact">Contact: {{ speaker.contact }}</div>
+        </div>
+
+        <!-- FIXED SESSIONS -->
+        <div class="speaker-sessions">
+          <div class="speaker-sessions-title">Sessions:</div>
+          <div class="session-badge-container">
+            {% if speaker.sessions.all %}
+              {% for session in speaker.sessions.all %}
+                <div class="session-badge">
+                  <div class="session-title">{{ session.title }}</div>
+                  <div class="session-event">({{ session.event.title }})</div>
+                </div>
+              {% empty %}
+                <span class="no-sessions">No assigned sessions</span>
+              {% endfor %}
+            {% else %}
+              <span class="no-sessions">No assigned sessions</span>
+            {% endif %}
+          </div>
+        </div>
+
+      </div>
+    </div>
+  {% endfor %}
+</div>
+
+<div class="pagination">
+  {% if speakers.has_previous %}
+    <a href="?q={{ q }}&page={{ speakers.previous_page_number }}">Prev</a>
+  {% endif %}
+  <span>Page {{ speakers.number }} of {{ speakers.paginator.num_pages }}</span>
+  {% if speakers.has_next %}
+    <a href="?q={{ q }}&page={{ speakers.next_page_number }}">Next</a>
+  {% endif %}
+</div>
+
+<!-- CREATE MODAL -->
+<div id="createModal" class="modal hidden">
+  <div class="modal-content">
+    <button class="modal-close" id="closeCreateBtn">&times;</button>
+    <h3>Create Speaker</h3>
+    <form id="createSpeakerForm" method="post" action="{% url 'events:speaker_create' %}">
+      {% csrf_token %}
+      <label>Name</label>
+      <input name="name" type="text" required>
+
+      <label>Contact</label>
+      <input name="contact" type="text" required>
+
+      <label>Assign Sessions</label>
+      <div class="session-checkboxes">
+          {% for session in sessions %}
+              <label class="checkbox-item">
+                  <input type="checkbox" name="sessions" value="{{ session.id }}">
+                  {{ session.title }} ({{ session.event.title }})
+              </label>
+          {% empty %}
+              <p class="muted">No sessions available</p>
+          {% endfor %}
+      </div>
+
+      <label>Expertise</label>
+      <select name="expertise" multiple>
+        {% for tag in expertise_tags %}
+          <option value="{{ tag.id }}">{{ tag.name }}</option>
+        {% endfor %}
+      </select>
+
+      <label>Bio</label>
+      <textarea name="bio" rows="4"></textarea>
+
+      <div class="form-actions">
+        <button type="submit" class="btn primary">Create</button>
+        <button type="button" id="cancelCreate" class="btn muted">Cancel</button>
+      </div>
+
+      <div id="createErrors" class="form-errors"></div>
+    </form>
+  </div>
+</div>
+
+<!-- DELETE MODAL -->
+<div id="deleteModal" class="modal hidden">
+  <div class="modal-content small">
+    <p>Are you sure you want to delete this speaker?</p>
+    <div class="form-actions">
+      <button id="confirmDelete" class="btn danger">Delete</button>
+      <button id="cancelDelete" class="btn muted">Cancel</button>
+    </div>
+  </div>
+</div>
+
+<script src="{% static 'js/speakers.js' %}"></script>
+{% endblock %}

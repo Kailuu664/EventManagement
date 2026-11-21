@@ -1,0 +1,63 @@
+{% extends "default/base.html" %}
+{% load static %}
+
+{% block title %}Edit Speaker - {{ speaker.name }}{% endblock %}
+{% block active_speakers %}active{% endblock %}
+
+{% block new_css %}
+<link rel="stylesheet" href="{% static 'css/speaker_edit.css' %}">
+{% endblock %}
+
+{% block content %}
+<div class="page-wrapper">
+
+  <h2>Edit Speaker</h2>
+
+  <div class="form-card">
+    <form method="post" action="">
+      {% csrf_token %}
+      {{ form.non_field_errors }}
+
+      <!-- NAME -->
+      <label for="{{ form.name.id_for_label }}">Name</label>
+      {{ form.name }}
+
+      <!-- CONTACT -->
+      <label for="{{ form.contact.id_for_label }}">Contact</label>
+      {{ form.contact }}
+
+      <!-- SESSIONS -->
+      {# Use the form field so it pre-checks sessions already assigned to the speaker #}
+            <!-- SESSIONS -->
+      <label>Assign Sessions</label>
+      <div class="session-checkboxes-edit">
+          {% for s in all_sessions %}
+          <label>
+              <input type="checkbox" name="sessions" value="{{ s.id }}"
+                    {% if s in speaker.sessions.all %}checked{% endif %}>
+              {{ s.title }} ({{ s.event.title }})
+          </label>
+          {% endfor %}
+      </div>
+
+
+      <!-- EXPERTISE -->
+      <label>Expertise</label>
+      <div class="expertise-checkboxes-edit">
+        {{ form.expertise }}
+      </div>
+
+      <!-- BIO -->
+      <label for="{{ form.bio.id_for_label }}">Bio</label>
+      {{ form.bio }}
+
+      <div class="form-actions">
+        <a href="{% url 'events:speaker_index' %}" class="btn-muted">Cancel</a>
+        <button type="submit" class="btn-primary">Save Changes</button>
+      </div>
+
+    </form>
+  </div>
+
+</div>
+{% endblock %}

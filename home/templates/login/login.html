@@ -1,0 +1,36 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Log In - Event Management</title>
+    <link rel="stylesheet" href="{% static 'css/home.css' %}">
+    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;700&display=swap" rel="stylesheet">
+    <link rel="shortcut icon" type="image/png" href="{% static 'favicon.png' %}"/>
+</head>
+
+<body class="form-page">
+    <div class="form-container glass-effect">
+        <h2 class="form-header">Welcome Back</h2>
+        {% if messages %}
+            {% for m in messages %}
+            <p class="auth-error">{{ m }}</p>
+            {% endfor %}
+        {% endif %}
+        <form method="POST" class="auth-form">
+            {% csrf_token %}
+            <label for="username">Username</label>
+            <input type="text" id="username" name="username" placeholder="Enter your username" required>
+
+            <label for="password">Password</label>
+            <input type="password" id="password" name="password" placeholder="Enter your password" required>
+
+            <button type="submit" class="auth-btn">Log In</button>
+        </form>
+        <p class="form-footer">No account? <a href="{% url 'register' %}" class="form-link">Register</a></p>
+    </div>
+</body>
+
+</html>

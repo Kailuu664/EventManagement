@@ -1,0 +1,156 @@
+{% extends "default/base.html" %}
+{% load static %}
+{% load tz %}
+
+{% block title %}Check-In{% endblock %}
+{% block active_check_in %}active{% endblock %}
+
+{% block new_css %}
+<!-- any page-specific CSS overrides could go here -->
+{% endblock %}
+
+{% block content %}
+<div style="padding:24px 0;">
+  <h2 style="margin-bottom:12px;">Check-In & Attendance Tracking</h2>
+  <p style="color:var(--text-light); margin-top:0;">Track real-time attendance</p>
+
+  <!-- TOP STATS -->
+  <div style="display:flex; gap:16px; margin:18px 0; flex-wrap:wrap;">
+    <div class="card" style="flex:1; min-width:220px; background:var(--card-bg); border:1px solid var(--card-border); padding:16px; border-radius:10px;">
+      <div style="font-size:13px; color:var(--text-light)">Total Check-Ins</div>
+      <div style="font-size:20px; font-weight:700; margin-top:6px;">{{ total_checkins }}</div>
+    </div>
+
+    <div class="card" style="flex:1; min-width:220px; background:var(--card-bg); border:1px solid var(--card-border); padding:16px; border-radius:10px;">
+      <div style="font-size:13px; color:var(--text-light)">Recent (Last Hour)</div>
+      <div style="font-size:20px; font-weight:700; margin-top:6px;">{{ recent_last_hour }}</div>
+    </div>
+
+    <div class="card" style="flex:1; min-width:220px; background:var(--card-bg); border:1px solid var(--card-border); padding:16px; border-radius:10px;">
+      <div style="font-size:13px; color:var(--text-light)">Unique Attendees</div>
+      <div style="font-size:20px; font-weight:700; margin-top:6px;">{{ unique_attendees }}</div>
+    </div>
+  </div>
+
+  <div style="display:flex; gap:18px; align-items:flex-start; flex-wrap:wrap;">
+    <!-- LEFT: Manual entry + log -->
+    <div style="flex:1 1 650px; min-width:320px;">
+      <div style="background:var(--card-bg); border:1px solid var(--card-border); padding:18px; border-radius:12px; margin-bottom:18px;">
+        <h3 style="margin:0 0 12px 0;">Manual Ticket Entry</h3>
+
+        <form method="post" action="{% url 'tickets:check_in_manual' %}">
+          {% csrf_token %}
+          <div style="display:flex; gap:8px;">
+            <input name="ticket_id" placeholder="Enter ticket ID..." required
+                   style="flex:1; padding:10px 12px; border-radius:8px; border:1px solid var(--card-border); background:var(--surface); color:var(--text);">
+            <select name="session_id" style="padding:10px 12px; border-radius:8px; border:1px solid var(--card-border); background:var(--surface); color:var(--text);">
+              <option value="">-- Select session (optional) --</option>
+              {% for session in upcoming_sessions %}
+                <option value="{{ session.id }}">{{ session.title }} — {{ session.start_time|time:"H:i" }}</option>
+              {% endfor %}
+            </select>
+            <button type="submit" style="background:var(--primary); color:white; padding:10px 14px; border-radius:8px; border:none;">Check In</button>
+          </div>
+        </form>
+
+        {% if manual_error %}
+          <div style="margin-top:10px; color:#ff6b6b;">{{ manual_error }}</div>
+        {% elif manual_success %}
+          <div style="margin-top:10px; color:#34d399;">{{ manual_success }}</div>
+        {% endif %}
+      </div>
+
+      <!-- Real-Time Check-In Log -->
+      <div style="background:var(--card-bg); border:1px solid var(--card-border); padding:14px; border-radius:12px;">
+        <div style="display:flex; justify-content:space-between; align-items:center;">
+          <h3 style="margin:0;">Real-Time Check-In Log</h3>
+          <span style="color:var(--text-light); font-size:13px;">Live</span>
+        </div>
+
+        <div style="margin-top:12px;">
+          <input placeholder="Search by ticket ID or attendee name..." id="searchInput" style="width:98%; padding:10px 12px; border-radius:8px; border:1px solid var(--card-border); background:var(--surface); color:var(--text);">
+        </div>
+
+        <table style="width:100%; border-collapse:collapse; margin-top:12px;">
+          <thead style="text-align:left; color:var(--text-light); font-size:13px;">
+            <tr>
+              <th style="padding:10px 6px;">Time</th>
+              <th style="padding:10px 6px;">Ticket ID</th>
+              <th style="padding:10px 6px;">Attendee</th>
+              <th style="padding:10px 6px;">Ticket Type</th>
+              <th style="padding:10px 6px;">Session</th>
+              <th style="padding:10px 6px;">Status</th>
+            </tr>
+          </thead>
+          <tbody id="logTable" style="font-size:14px;">
+            {% for c in recent_logs %}
+            <tr style="border-top:1px solid var(--card-border);">
+              <td style="padding:10px 6px;">{{ c.timestamp|localtime|date:"Y-m-d H:i:s" }}</td>
+              <td style="padding:10px 6px;">{{ c.registration.ticket.id|default:"-" }}</td>
+              <td style="padding:10px 6px;">{{ c.registration.user.get_full_name|default:c.registration.user.username }}</td>
+              <td style="padding:10px 6px;">{{ c.registration.ticket.get_ticket_type_display|default:c.registration.ticket.ticket_type|capfirst }}</td>
+              <td style="padding:10px 6px;">{{ c.session.title }}</td>
+              <td style="padding:10px 6px;">
+                <span style="display:inline-block; padding:6px 8px; border-radius:999px; background:rgba(52,211,153,0.12); color:#34d399; font-weight:600; font-size:13px;">checked-in</span>
+              </td>
+            </tr>
+            {% empty %}
+            <tr><td colspan="6" style="padding:12px; color:var(--text-light);">No check-ins yet.</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- RIGHT: Session-Based Attendance -->
+    <div style="width:380px; min-width:280px;">
+      <div style="background:var(--card-bg); border:1px solid var(--card-border); padding:16px; border-radius:12px;">
+        <h3 style="margin:0 0 8px 0;">Session-Based Attendance (Today)</h3>
+        <div style="color:var(--text-light); font-size:13px; margin-bottom:12px;">Showing sessions scheduled later than current time</div>
+
+        {% for s in session_attendance %}
+        <div style="border:1px solid var(--card-border); padding:12px; border-radius:10px; margin-bottom:10px; background: linear-gradient(180deg, rgba(0,0,0,0), rgba(0,0,0,0));">
+          <div style="display:flex; justify-content:space-between; align-items:center;">
+            <div>
+              <strong>{{ s.session.title }}</strong>
+              <div style="font-size:13px; color:var(--text-light)">{{ s.session.start_time|time:"h:i A" }}</div>
+            </div>
+            {% if s.is_active %}
+              <span style="font-size:12px; padding:6px 8px; border-radius:8px; background:rgba(59,130,246,0.12); color:var(--primary); font-weight:600;">Active</span>
+            {% endif %}
+          </div>
+
+          <div style="margin-top:10px;">
+            <div style="height:10px; background:var(--card-subtle); border-radius:99px; overflow:hidden;">
+              <div style="width:{{ s.percent }}%; height:100%; background:var(--accent);"></div>
+            </div>
+            <div style="display:flex; justify-content:space-between; margin-top:6px; font-size:13px; color:var(--text-light);">
+              <div>{{ s.checked }} / {{ s.session.capacity }} checked in</div>
+              <div>{{ s.percent }}%</div>
+            </div>
+          </div>
+        </div>
+        {% empty %}
+        <div style="color:var(--text-light)">No more sessions later today.</div>
+        {% endfor %}
+
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  // simple client-side search for the log table
+  const search = document.getElementById('searchInput');
+  if (search) {
+    search.addEventListener('input', function () {
+      const q = this.value.toLowerCase();
+      const rows = document.querySelectorAll('#logTable tr');
+      rows.forEach(r => {
+        const text = r.innerText.toLowerCase();
+        r.style.display = text.includes(q) ? '' : 'none';
+      });
+    });
+  }
+</script>
+{% endblock %}

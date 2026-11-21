@@ -1,0 +1,99 @@
+{% extends "default/base.html" %}
+{% load static %}
+{% block title %}Dashboard{% endblock %}
+{% block active_dashboard %}active{% endblock %}
+
+{% block new_css %}
+<link rel="stylesheet" href="{% static 'css/dashboard.css' %}">
+{% endblock %}
+
+{% block content %}
+
+<div class="dashboard-wrapper">
+
+    <!-- ---------- STAT CARDS ---------- -->
+    <div class="stats-grid">
+
+        <div class="stat-card">
+            <div class="stat-icon icon-blue">
+                <i class="fa-solid fa-calendar-days"></i>
+            </div>
+            <div class="stat-details">
+                <p>Total Events</p>
+                <h3>{{ total_events }}</h3>
+            </div>
+        </div>
+
+        <div class="stat-card">
+            <div class="stat-icon icon-green">
+                <i class="fa-solid fa-users"></i>
+            </div>
+            <div class="stat-details">
+                <p>Total Users</p>
+                <h3>{{ total_users }}</h3>
+            </div>
+        </div>
+
+        <div class="stat-card">
+            <div class="stat-icon icon-purple">
+                <i class="fa-solid fa-ticket"></i>
+            </div>
+            <div class="stat-details">
+                <p>Registrations</p>
+                <h3>{{ total_registrations }}</h3>
+            </div>
+        </div>
+
+        <div class="stat-card">
+            <div class="stat-icon icon-yellow">
+                <i class="fa-solid fa-check"></i>
+            </div>
+            <div class="stat-details">
+                <p>Check-ins Today</p>
+                <h3>{{ check_ins_today }}</h3>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- ---------- MAIN GRID (EVENTS + ACTIVITY) ---------- -->
+    <div class="main-grid">
+
+        <!-- Upcoming Events -->
+        <div>
+            <h2 class="section-title">Upcoming Events</h2>
+
+            <div class="events-list">
+                {% for item in event_list %}
+                <div class="event-card">
+
+                    <div class="event-title">{{ item.obj.title }}</div>
+                    <div class="event-meta">
+                        <span><i class="fa-regular fa-clock"></i> {{ item.obj.date|date:"M d, Y" }}</span>
+                        <span><i class="fa-solid fa-location-dot"></i> {{ item.obj.venue }}</span>
+                    </div>
+
+                    <!-- PROGRESS BAR -->
+                    <div class="progress-wrapper">
+                        <div class="progress-header">
+                            <span>Registrations</span>
+                            <span>{{ item.registrations }} / {{ item.capacity }}</span>
+                        </div>
+
+                        <div class="progress-bar">
+                            <div class="progress-fill" style="width: {{ item.progress }}%;"></div>
+                        </div>
+                    </div>
+
+                </div>
+                {% empty %}
+                <p>No upcoming events.</p>
+                {% endfor %}
+            </div>
+        </div>
+
+    </div>
+
+</div>
+
+{% endblock %}
