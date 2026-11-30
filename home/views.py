@@ -1,6 +1,8 @@
+from django.conf import settings
 from django.contrib.auth import authenticate, login, logout
 from django.contrib.auth.models import User
 from django.contrib import messages
+from django.http import Http404
 from django.shortcuts import render, redirect
 from users.models import UserProfile
 
@@ -15,16 +17,18 @@ def login_view(request):
 
         user = authenticate(request, username=username, password=password)
 
-        if user:
+        if user and (not settings.PORTFOLIO_DEMO or user.is_staff):
             login(request, user)
             return redirect("dashboard:index")
         else:
             messages.error(request, "Invalid username or password")
 
-    return render(request, "login/login.html")
+    return render(request, "login/login.html", {"public_registration": not settings.PORTFOLIO_DEMO})
 
 
 def register_view(request):
+    if settings.PORTFOLIO_DEMO:
+        raise Http404
     if request.user.is_authenticated:
         return redirect('dashboard:index')
 
@@ -71,4 +75,4 @@ def logout_view(request):
 
 
 def index(request):
-    return render(request, "home/index.html")
+    return render(request, "home/index.html", {"public_registration": not settings.PORTFOLIO_DEMO})

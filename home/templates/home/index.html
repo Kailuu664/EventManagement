@@ -20,7 +20,7 @@
 
             {% if not request.user.is_authenticated %}
                 <div class="buttons">
-                    <a href="{% url 'register' %}" class="btn solid">Register</a>
+                    {% if public_registration %}<a href="{% url 'register' %}" class="btn solid">Register</a>{% endif %}
                     <a href="{% url 'login' %}" class="btn outline">Log In</a>
                 </div>
             {% else %}

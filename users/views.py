@@ -1,5 +1,5 @@
 from django.contrib import messages
-from django.contrib.auth.decorators import login_required, user_passes_test
+from django.contrib.auth.decorators import user_passes_test
 from django.contrib.auth.models import User
 from django.http import JsonResponse, HttpResponseBadRequest, HttpResponseRedirect
 from django.shortcuts import get_object_or_404, redirect, render
@@ -11,11 +11,11 @@ from .models import UserProfile
 # Helpers
 
 
-def is_staff_user(user):
-    return user.is_staff
+def can_manage_users(user):
+    return user.is_active and user.is_superuser
 
 
-@login_required
+@user_passes_test(can_manage_users)
 def user_index(request):
     """
     List users page with search/filter and stat cards.
@@ -63,7 +63,7 @@ def user_index(request):
     return render(request, "users/users.html", context)
 
 
-@login_required
+@user_passes_test(can_manage_users)
 @require_POST
 def create_user(request):
     username = request.POST.get("username", "").strip()
@@ -111,7 +111,7 @@ def create_user(request):
     return redirect("users:index")
 
 
-@login_required
+@user_passes_test(can_manage_users)
 def get_user_json(request, user_id):
     """
     Return JSON of a user's editable fields - used to populate the edit modal.
@@ -135,7 +135,7 @@ def get_user_json(request, user_id):
     })
 
 
-@login_required
+@user_passes_test(can_manage_users)
 @require_POST
 def edit_user(request, user_id):
     user = get_object_or_404(User, pk=user_id)
@@ -175,7 +175,7 @@ def edit_user(request, user_id):
     return redirect("users:index")
 
 
-@login_required
+@user_passes_test(can_manage_users)
 @require_POST
 def delete_user(request, user_id):
     """
